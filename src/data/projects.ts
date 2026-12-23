@@ -40,11 +40,11 @@ const projectsData: Project[] = [
     ],
     media: [
       "https://youtu.be/KRVpX3zIQgg",
-      "/images/EOD/TitleScreen.png",
-      "/images/EOD/GameStart.png",
-      "/images/EOD/InventoryCraft.png",
-      "/images/EOD/Craft.png",
-      "/images/EOD/GameOver.png"
+      "/images/EOD/TitleScreen.webp",
+      "/images/EOD/GameStart.webp",
+      "/images/EOD/InventoryCraft.webp",
+      "/images/EOD/Craft.webp",
+      "/images/EOD/GameOver.webp"
     ],
     link: "https://github.com/MohETS/Echoes_of_Decay",
     date: "2025-02"
@@ -78,12 +78,12 @@ const projectsData: Project[] = [
     media: [
       "https://youtu.be/0Q0UfIkH1_U?si=NZDiEOollDZ2e6AY",
       "https://youtu.be/5Fc6L_ePNwg",
-      "/images/POCC/InGame.png",
-      "/images/POCC/MainMenu.png",
-      "/images/POCC/CharacterSelelection.png",
-      "/images/POCC/NameSelection.png",
-      "/images/POCC/Leaderboard.png",
-      "/images/POCC/Credits.png"
+      "/images/POCC/InGame.webp",
+      "/images/POCC/MainMenu.webp",
+      "/images/POCC/CharacterSelelection.webp",
+      "/images/POCC/NameSelection.webp",
+      "/images/POCC/Leaderboard.webp",
+      "/images/POCC/Credits.webp"
     ],
     link: "https://manoelnohra.itch.io/panic-on-comic-city",
     date: "2026-05",
@@ -114,9 +114,9 @@ const projectsData: Project[] = [
     ],
     media: [
       "https://youtu.be/nk9_qUVzghE?si=rDdCwFjEgHM44uc4",
-      "/images/Urbia/TitleScreen.png",
-      "/images/Urbia/InGame.png",
-      "/images/Urbia/InGameAdvanced.png"
+      "/images/Urbia/TitleScreen.webp",
+      "/images/Urbia/InGame.webp",
+      "/images/Urbia/InGameAdvanced.webp"
     ],
     link: "https://dev.timmatane.ca/urbia",
     date: "2022-09"
@@ -212,10 +212,10 @@ const projectsData: Project[] = [
     ],
     media: [
       "https://www.youtube.com/watch?v=PtGLqUkL84o",
-      "/images/Jaloux/TitleJaloux.png",
-      "/images/Jaloux/CarteJaloux.png",
-      "/images/Jaloux/MenuJaloux.png",
-      "/images/Jaloux/JeuJaloux.png"
+      "/images/Jaloux/TitleJaloux.webp",
+      "/images/Jaloux/CarteJaloux.webp",
+      "/images/Jaloux/MenuJaloux.webp",
+      "/images/Jaloux/JeuJaloux.webp"
     ],
     link: "https://github.com/Chopv1/The-legend-of-Jaloux",
     date: "2021-01"
@@ -237,7 +237,7 @@ const projectsData: Project[] = [
     ],
     media: [
       "https://youtu.be/r7Ow_lh_vSI?si=llbNVUJL-147jwR5",
-      "/images/FPS/gameStart.png"
+      "/images/FPS/gameStart.webp"
     ],
     link: "https://github.com/cegepmatane/projet-specialise-2022-ManoelNohra",
     date: "2022-01"

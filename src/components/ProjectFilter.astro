@@ -1,11 +1,11 @@
 ---
 // src/components/ProjectFilter.astro
-import { translations } from '../data/translations';
+import { translations, type Lang } from '../data/translations';
 
 interface Props {
   allTags: string[];
   allTechs: string[];
-  lang: 'en' | 'fr';
+  lang: Lang;
 }
 
 const { allTags, allTechs, lang } = Astro.props;
@@ -15,9 +15,9 @@ const t = translations[lang];
 <div class="project-filter">
   <div class="search-bar">
     <div class="search-input-wrapper">
-      <input type="text" id="project-search" placeholder={t.searchPlaceholder} />
+      <input type="text" id="project-search" placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder} />
     </div>
-    <button id="clear-filters" class="clear-filters-btn" aria-label="Clear all filters">
+    <button id="clear-filters" class="clear-filters-btn">
       {t.clearFilters}
     </button>
   </div>
@@ -28,14 +28,14 @@ const t = translations[lang];
     <div class="filter-chips">
       <span class="filter-group-label">{t.filterTechs}</span>
       {allTechs.map(tech => (
-        <button class="filter-chip" data-filter-type="techs" data-filter-val={tech.toLowerCase()}>{tech}</button>
+        <button class="filter-chip" aria-pressed="false" data-filter-type="techs" data-filter-val={tech.toLowerCase()}>{tech}</button>
       ))}
     </div>
     
     <div class="filter-chips">
       <span class="filter-group-label">{t.filterTags}</span>
       {allTags.map(tag => (
-        <button class="filter-chip" data-filter-type="tags" data-filter-val={tag.toLowerCase()}>{tag}</button>
+        <button class="filter-chip" aria-pressed="false" data-filter-type="tags" data-filter-val={tag.toLowerCase()}>{tag}</button>
       ))}
     </div>
   </details>
@@ -43,91 +43,55 @@ const t = translations[lang];
 
 <script>
   const searchInput = document.getElementById('project-search') as HTMLInputElement;
-  const clearBtn = document.getElementById('clear-filters');
-  const filterChips = document.querySelectorAll('.filter-chip');
-  const gameCards = document.querySelectorAll('.game-card') as NodeListOf<HTMLElement>;
+  const clearBtn = document.getElementById('clear-filters')!;
+  const filterChips = Array.from(document.querySelectorAll<HTMLElement>('.filter-chip'));
+  const gameCards = Array.from(document.querySelectorAll<HTMLElement>('.game-card'));
 
-  function applyFilters() {
-    if (!searchInput) return;
+  const isActive = (chip: HTMLElement) => chip.classList.contains('active');
 
-    const query = searchInput.value.toLowerCase().trim();
-    const activeChips = Array.from(filterChips).filter(chip => chip.classList.contains('active'));
-    
-    // Toggle the clear button visibility based on whether filters are active
-    if (clearBtn) {
-      if (query || activeChips.length > 0) {
-        clearBtn.classList.add('visible');
-      } else {
-        clearBtn.classList.remove('visible');
-      }
-    }
-    
-    const activeTags = activeChips.filter(c => c.getAttribute('data-filter-type') === 'tags').map(c => c.getAttribute('data-filter-val')!);
-    const activeTechs = activeChips.filter(c => c.getAttribute('data-filter-type') === 'techs').map(c => c.getAttribute('data-filter-val')!);
-
-    let visibleCount = 0;
-
-    // Pass 1: Strict Match (AND logic)
-    gameCards.forEach(card => {
-      const cardSearchText = card.getAttribute('data-search-text') || '';
-      const cardTags = (card.getAttribute('data-tags') || '').split(',');
-      const cardTechs = (card.getAttribute('data-techs') || '').split(',');
-
-      const matchesSearch = query === '' || cardSearchText.includes(query);
-      
-      const matchesAllTags = activeTags.every(t => cardTags.includes(t));
-      const matchesAllTechs = activeTechs.every(t => cardTechs.includes(t));
-      
-      if (matchesSearch && matchesAllTags && matchesAllTechs) {
-        card.style.display = '';
-        visibleCount++;
-      } else {
-        card.style.display = 'none';
-      }
-    });
-
-    // Pass 2: Fallback to OR logic if 0 results
-    if (visibleCount === 0 && (activeTags.length > 0 || activeTechs.length > 0)) {
-      gameCards.forEach(card => {
-        const cardSearchText = card.getAttribute('data-search-text') || '';
-        const cardTags = (card.getAttribute('data-tags') || '').split(',');
-        const cardTechs = (card.getAttribute('data-techs') || '').split(',');
-
-        const matchesSearch = query === '' || cardSearchText.includes(query);
-        
-        const hasAnyActiveFilter = activeChips.some(chip => {
-            const type = chip.getAttribute('data-filter-type');
-            const val = chip.getAttribute('data-filter-val');
-            if (type === 'tags') return cardTags.includes(val!);
-            if (type === 'techs') return cardTechs.includes(val!);
-            return false;
-        });
-
-        if (matchesSearch && hasAnyActiveFilter) {
-          card.style.display = '';
-        }
-      });
-    }
+  function setActive(chip: HTMLElement, active: boolean) {
+    chip.classList.toggle('active', active);
+    chip.setAttribute('aria-pressed', String(active));
   }
 
-  searchInput?.addEventListener('input', applyFilters);
+  // A chip's type is "tags" or "techs", matching the card's data-tags / data-techs
+  function hasFilter(card: HTMLElement, chip: HTMLElement) {
+    const values = card.dataset[chip.dataset.filterType!] ?? '';
+    return values.split(',').includes(chip.dataset.filterVal!);
+  }
+
+  function applyFilters() {
+    const query = searchInput.value.toLowerCase().trim();
+    const activeChips = filterChips.filter(isActive);
+
+    clearBtn.classList.toggle('visible', query !== '' || activeChips.length > 0);
+
+    const found = gameCards.filter(card => (card.dataset.searchText ?? '').includes(query));
+    let visible = found.filter(card => activeChips.every(chip => hasFilter(card, chip)));
+    // No game has every filter: show those that have at least one
+    if (visible.length === 0) {
+      visible = found.filter(card => activeChips.some(chip => hasFilter(card, chip)));
+    }
+
+    gameCards.forEach(card => { card.style.display = visible.includes(card) ? '' : 'none'; });
+  }
+
+  searchInput.addEventListener('input', applyFilters);
 
   filterChips.forEach(chip => {
     chip.addEventListener('click', () => {
-      chip.classList.toggle('active');
+      setActive(chip, !isActive(chip));
       applyFilters();
     });
   });
 
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      filterChips.forEach(c => c.classList.remove('active'));
-      applyFilters();
-    });
-  }
+  clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    filterChips.forEach(chip => setActive(chip, false));
+    applyFilters();
+  });
 
-  // Initial call
+  // The browser may restore the search text on reload
   applyFilters();
 </script>
 

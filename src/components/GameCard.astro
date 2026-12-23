@@ -1,6 +1,7 @@
 ---
 // src/components/GameCard.astro
-import { Icon } from 'astro-icon/components';
+import Media from './Media.astro';
+import SkillIcon from './SkillIcon.astro';
 import type { Skill } from '../data/resume';
 import { translations, type Lang } from '../data/translations';
 
@@ -16,19 +17,8 @@ interface Props {
 const { title, description, tags = [], technologies = [], media = [], link } = Astro.props;
 const t = translations[(Astro.currentLocale || 'en') as Lang];
 
-function getYoutubeEmbedUrl(url: string) {
-  if (url.includes('youtube.com') || url.includes('youtu.be')) {
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-    const match = url.match(regExp);
-    if (match && match[2].length === 11) {
-      return `https://www.youtube.com/embed/${match[2]}?rel=0&modestbranding=1&enablejsapi=1`;
-    }
-  }
-  return null;
-}
-
-const mainMedia = media.length > 0 ? media[0] : null;
-const subMedia = media.length > 1 ? media.slice(1) : [];
+const [mainMedia, ...subMedia] = media;
+const isCarousel = subMedia.length > 3;
 
 const sortedTags = [...tags].sort((a, b) => a.localeCompare(b));
 const sortedTechs = [...technologies].sort((a, b) => a.name.localeCompare(b.name));
@@ -46,90 +36,40 @@ const techsStr = sortedTechs.map(t => t.name.toLowerCase()).join(',');
 
 <div 
   class="game-card"
-  data-title={title.toLowerCase()}
   data-tags={tagsStr}
   data-techs={techsStr}
   data-search-text={searchText}
 >
-  {media.length > 0 ? (
+  {mainMedia ? (
     <div class="media-gallery">
       <div class="main-media">
-        {mainMedia && getYoutubeEmbedUrl(mainMedia) && (
-          <iframe 
-            src={getYoutubeEmbedUrl(mainMedia)} 
-            title={`YouTube video player for ${title}`}
-            frameborder="0" 
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-            allowfullscreen
-            loading="lazy"
-          />
-        )}
-        {mainMedia && !getYoutubeEmbedUrl(mainMedia) && mainMedia.endsWith('.mp4') && (
-          <video src={mainMedia} data-autoplay loop muted playsinline preload="none" />
-        )}
-        {mainMedia && !getYoutubeEmbedUrl(mainMedia) && !mainMedia.endsWith('.mp4') && (
-          <img src={mainMedia} alt={`Visual of ${title}`} loading="lazy" />
-        )}
+        <Media src={mainMedia} title={title} />
       </div>
+
       {subMedia.length > 0 && (
         <div class="sub-media-wrapper">
-          <div class={`sub-media ${subMedia.length > 3 ? 'is-carousel' : ''}`}>
+          <div class:list={["sub-media", { "is-carousel": isCarousel }]}>
             <div class="sub-media-track">
               {subMedia.map((item) => (
-              <div class="sub-media-item">
-                {getYoutubeEmbedUrl(item) && (
-                  <iframe 
-                    src={getYoutubeEmbedUrl(item)} 
-                    title={`YouTube video player for ${title}`}
-                    frameborder="0" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                    allowfullscreen
-                    loading="lazy"
-                  />
-                )}
-                {!getYoutubeEmbedUrl(item) && item.endsWith('.mp4') && (
-                  <video src={item} data-autoplay loop muted playsinline preload="none" />
-                )}
-                {!getYoutubeEmbedUrl(item) && !item.endsWith('.mp4') && (
-                  <img src={item} alt={`Thumbnail of ${title}`} loading="lazy" />
-                )}
-              </div>
-            ))}
-            {/* Duplicate for infinite marquee if it's a carousel */}
-            {subMedia.length > 3 && subMedia.map((item) => (
-              <div class="sub-media-item" aria-hidden="true">
-                {getYoutubeEmbedUrl(item) && (
-                  <iframe 
-                    src={getYoutubeEmbedUrl(item)} 
-                    title={`YouTube video player for ${title}`}
-                    frameborder="0" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                    allowfullscreen
-                    loading="lazy"
-                    tabindex="-1"
-                  />
-                )}
-                {!getYoutubeEmbedUrl(item) && item.endsWith('.mp4') && (
-                  <video src={item} data-autoplay loop muted playsinline preload="none" tabindex="-1" />
-                )}
-                {!getYoutubeEmbedUrl(item) && !item.endsWith('.mp4') && (
-                  <img src={item} alt={`Thumbnail of ${title}`} loading="lazy" />
-                )}
-              </div>
-            ))}
+                <div class="sub-media-item"><Media src={item} title={title} /></div>
+              ))}
+              {/* Items are repeated so the carousel can loop */}
+              {isCarousel && subMedia.map((item) => (
+                <div class="sub-media-item" aria-hidden="true"><Media src={item} title={title} tabindex="-1" /></div>
+              ))}
+            </div>
           </div>
+          {isCarousel && (
+            <>
+              <button class="carousel-btn prev-btn" aria-label={t.previous}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button class="carousel-btn next-btn" aria-label={t.next}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </>
+          )}
         </div>
-        {subMedia.length > 3 && (
-          <>
-            <button class="carousel-btn prev-btn" aria-label="Previous image">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            </button>
-            <button class="carousel-btn next-btn" aria-label="Next image">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-          </>
-        )}
-      </div>
       )}
     </div>
   ) : (
@@ -152,7 +92,7 @@ const techsStr = sortedTechs.map(t => t.name.toLowerCase()).join(',');
       <div class="technologies-container">
         {sortedTechs.map(tech => (
           <span class="tech-badge" title={tech.name}>
-            <Icon name={tech.icon} class="tech-icon" />
+            <SkillIcon icon={tech.icon} class="tech-icon" />
             <span>{tech.name}</span>
           </span>
         ))}
@@ -180,274 +120,23 @@ const techsStr = sortedTechs.map(t => t.name.toLowerCase()).join(',');
 </div>
 
 <script>
-  import { enableDragScroll } from '../utils/dragScroll';
+  import { setupMediaCarousel } from '../utils/mediaCarousel';
 
-  // Lightbox logic
-  document.addEventListener('DOMContentLoaded', () => {
-    const lightbox = document.createElement('div');
-    lightbox.id = 'global-lightbox';
-    lightbox.innerHTML = `
-      <div class="lightbox-backdrop"></div>
-      <button class="lightbox-close" aria-label="Close">&times;</button>
-      <button class="lightbox-nav lightbox-prev" aria-label="Previous">&#8249;</button>
-      <button class="lightbox-nav lightbox-next" aria-label="Next">&#8250;</button>
-      <div class="lightbox-content"></div>
-    `;
-    document.body.appendChild(lightbox);
-    const content = lightbox.querySelector('.lightbox-content')!;
+  document.querySelectorAll<HTMLElement>('.sub-media-wrapper').forEach(setupMediaCarousel);
 
-    // Media of the gallery currently opened, so prev/next stay within one project
-    let items: HTMLElement[] = [];
-    let index = 0;
-
-    const show = (i: number) => {
-      index = (i + items.length) % items.length;
-      const clone = items[index].cloneNode(true) as HTMLElement;
-      clone.classList.remove('lightbox-trigger');
-      // If it's a video, add controls and unmute for the enlarged view
-      if (clone instanceof HTMLVideoElement) {
-        clone.autoplay = true;
-        clone.controls = true;
-        clone.muted = false;
-      }
-      content.replaceChildren(clone);
-      lightbox.classList.toggle('single', items.length < 2);
-    };
-
-    const closeLightbox = () => {
-      lightbox.classList.remove('active');
-      content.innerHTML = ''; // Clear content to stop videos
-    };
-
-    lightbox.querySelector('.lightbox-backdrop')!.addEventListener('click', closeLightbox);
-    lightbox.querySelector('.lightbox-close')!.addEventListener('click', closeLightbox);
-    lightbox.querySelector('.lightbox-prev')!.addEventListener('click', () => show(index - 1));
-    lightbox.querySelector('.lightbox-next')!.addEventListener('click', () => show(index + 1));
-    document.addEventListener('keydown', (e) => {
-      if (!lightbox.classList.contains('active')) return;
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') show(index - 1);
-      if (e.key === 'ArrowRight') show(index + 1);
+  // Only play videos while they are on screen (saves bandwidth and battery)
+  const videoObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const video = entry.target as HTMLVideoElement;
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
     });
-
-    // Swipe on touch screens
-    let touchX = 0;
-    lightbox.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-    lightbox.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
-    });
-
-    // Attach click listeners to all images and videos in media galleries
-    document.querySelectorAll('.game-card .media-gallery').forEach(gallery => {
-      const media = Array.from(gallery.querySelectorAll<HTMLElement>('img, video'));
-      // Skip the marquee duplicates when navigating
-      const unique = media.filter(el => !el.closest('[aria-hidden="true"]'));
-
-      media.forEach(mediaEl => {
-        mediaEl.classList.add('lightbox-trigger');
-        mediaEl.addEventListener('click', () => {
-          items = unique;
-          const src = mediaEl.getAttribute('src');
-          show(Math.max(0, unique.findIndex(el => el.getAttribute('src') === src)));
-          lightbox.classList.add('active');
-        });
-      });
-    });
-
-    // Only play videos while they are on screen (saves bandwidth and battery)
-    const videoObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        const video = entry.target as HTMLVideoElement;
-        if (entry.isIntersecting) video.play().catch(() => {});
-        else video.pause();
-      });
-    }, { threshold: 0.25 });
-    document.querySelectorAll('.game-card video[data-autoplay]').forEach(v => videoObserver.observe(v));
-
-    // Drag to scroll logic for sub-media
-    document.querySelectorAll('.sub-media').forEach((track) => {
-      const isCarousel = track.classList.contains('is-carousel');
-      
-      let scrollSpeed = 0.5; // pixels per frame for auto scroll
-      let exactScroll = track.scrollLeft;
-
-      let isHovered = false;
-      const wrapper = track.closest('.sub-media-wrapper');
-      
-      if (wrapper) {
-        wrapper.addEventListener('mouseenter', () => isHovered = true);
-        wrapper.addEventListener('mouseleave', () => isHovered = false);
-        
-        const prevBtn = wrapper.querySelector('.prev-btn');
-        const nextBtn = wrapper.querySelector('.next-btn');
-        
-        if (prevBtn) {
-          prevBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const itemWidth = track.clientWidth / 3;
-            track.scrollBy({ left: -itemWidth, behavior: 'smooth' });
-            setTimeout(() => { exactScroll = track.scrollLeft; loopScroll(); }, 350);
-          });
-        }
-        
-        if (nextBtn) {
-          nextBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const itemWidth = track.clientWidth / 3;
-            track.scrollBy({ left: itemWidth, behavior: 'smooth' });
-            setTimeout(() => { exactScroll = track.scrollLeft; loopScroll(); }, 350);
-          });
-        }
-      }
-
-      // Ensure infinite loop logic
-      const loopScroll = () => {
-        if (!isCarousel) return;
-        const halfWidth = track.scrollWidth / 2;
-        if (track.scrollLeft >= halfWidth) {
-          track.scrollLeft -= halfWidth;
-          exactScroll -= halfWidth;
-        } else if (track.scrollLeft <= 0) {
-          track.scrollLeft += halfWidth;
-          exactScroll += halfWidth;
-        }
-      };
-
-      const isMouseDown = enableDragScroll(track as HTMLElement, () => {
-        exactScroll = track.scrollLeft;
-        loopScroll();
-      });
-
-      const autoScroll = () => {
-        if (!isMouseDown() && isCarousel && !isHovered) {
-          exactScroll += scrollSpeed;
-          track.scrollLeft = exactScroll;
-          loopScroll();
-        }
-        requestAnimationFrame(autoScroll);
-      };
-
-      if (isCarousel) {
-        autoScroll();
-      }
-
-
-      // Intersection Observer to pause out-of-view videos
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) {
-            const iframe = entry.target.querySelector('iframe');
-            if (iframe && iframe.contentWindow) {
-              iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-            }
-          }
-        });
-      }, {
-        root: track,
-        threshold: 0.1
-      });
-      
-      track.querySelectorAll('.sub-media-item').forEach(item => observer.observe(item));
-    });
-  });
+  }, { threshold: 0.25 });
+  document.querySelectorAll('.game-card video[data-autoplay]').forEach(v => videoObserver.observe(v));
 </script>
 
 <style>
-  :global(#global-lightbox) {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 99999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-  }
-
-  :global(#global-lightbox.active) {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  :global(.lightbox-backdrop) {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(10, 15, 29, 0.95);
-    backdrop-filter: blur(5px);
-    cursor: zoom-out;
-  }
-
-  :global(.lightbox-close) {
-    position: absolute;
-    top: 20px;
-    right: 30px;
-    background: none;
-    border: none;
-    color: #fff;
-    font-size: 3rem;
-    cursor: pointer;
-    z-index: 100000;
-    line-height: 1;
-    padding: 0;
-    transition: color 0.2s;
-  }
-  
-  :global(.lightbox-nav) {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 100001;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(15, 23, 42, 0.7);
-    color: #fff;
-    font-size: 2rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-
-  :global(.lightbox-nav:hover) {
-    background: rgba(59, 130, 246, 0.8);
-  }
-
-  :global(.lightbox-prev) { left: 16px; }
-  :global(.lightbox-next) { right: 16px; }
-
-  :global(#global-lightbox.single .lightbox-nav) {
-    display: none;
-  }
-
-  :global(.lightbox-close:hover) {
-    color: var(--accent-light, #60a5fa);
-  }
-
-  :global(.lightbox-content) {
-    position: relative;
-    z-index: 100000;
-    max-width: 90vw;
-    max-height: 90vh;
-  }
-
-  :global(.lightbox-content img), :global(.lightbox-content video) {
-    max-width: 90vw;
-    max-height: 90vh;
-    object-fit: contain;
-    border-radius: 8px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
-  }
-
-  .lightbox-trigger {
+  .media-gallery img, .media-gallery video {
     cursor: zoom-in;
   }
 

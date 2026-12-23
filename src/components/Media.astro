@@ -1,0 +1,30 @@
+---
+// src/components/Media.astro
+// Shows one project media: a YouTube link, an .mp4 or an image.
+import { getYoutubeEmbedUrl } from '../utils/youtube';
+
+interface Props {
+  src: string;
+  title: string;
+  tabindex?: string;
+}
+
+// `rest` also carries the parent's scoped style attribute
+const { src, title, ...rest } = Astro.props;
+const embedUrl = getYoutubeEmbedUrl(src);
+---
+
+{embedUrl ? (
+  <iframe
+    src={embedUrl}
+    title={title}
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen
+    loading="lazy"
+    {...rest}
+  />
+) : src.endsWith('.mp4') ? (
+  <video src={src} data-autoplay loop muted playsinline preload="none" {...rest} />
+) : (
+  <img src={src} alt={title} loading="lazy" {...rest} />
+)}

@@ -15,7 +15,10 @@ npm install
 # Start the dev server locally
 npm run dev
 
-# Build the production static bundle
+# Check types and content (missing images, bad links, forgotten translations)
+npm run check
+
+# Run the checks, then build the production static bundle
 npm run build
 ```
 
@@ -29,7 +32,8 @@ The project is structured to enforce the **DRY (Don't Repeat Yourself)** princip
 ├── src/
 │   ├── assets/          # Static layout assets
 │   ├── components/      # Reusable Astro elements
-│   │   ├── GameCard.astro      # Interactive card with global carousel scripts & dots navigation
+│   │   ├── GameCard.astro      # Project card: media gallery, tags, description
+│   │   ├── Lightbox.astro      # Full-screen viewer for project media
 │   │   ├── HomeContent.astro   # Main layout content & custom contact inline SVG icons
 │   │   ├── ResumeContent.astro # Structured timeline display
 │   │   └── Navigation.astro    # Site header with language switcher (en / fr)
@@ -46,7 +50,10 @@ The project is structured to enforce the **DRY (Don't Repeat Yourself)** princip
 │   │       ├── index.astro     # FR landing page
 │   │       └── parcours.astro  # FR resume page
 │   └── utils/           # Helper scripts
-│       └── date.ts             # Dynamic birthdate-to-age calculator
+│       ├── dragScroll.ts       # Click-and-drag scrolling for the carousels
+│       ├── mediaCarousel.ts    # Auto-scrolling thumbnails of the project cards
+│       └── youtube.ts          # YouTube link to embed URL
+└── tests/               # Content checks, run before every build
 ```
 
 ### 🌐 Dynamic Localization (EN & FR)
@@ -54,6 +61,3 @@ Instead of replicating HTML structure and styles across the English and French r
 
 ### 📈 SEO & Open Graph
 Every layout page is configured to dynamically accept custom `description` text. Inside **`BaseLayout.astro`**, standard SEO titles, metadata descriptions, Open Graph parameters (`og:*`), and Twitter cards (`twitter:*`) are automatically generated for social media link sharing.
-
-### 📅 Automatic Age Calculator
-The age shown in the details list is dynamically calculated relative to the developer's birthdate (`REDACTED`) using the utility function in [`src/utils/date.ts`](file:///c:/Users/manoe/Desktop/Bordel/manoel-nohra.fr/src/utils/date.ts).

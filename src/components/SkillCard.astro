@@ -1,10 +1,6 @@
 ---
-import { Icon } from 'astro-icon/components';
-
-interface Skill {
-  name: string;
-  icon: string;
-}
+import type { Skill } from '../data/resume';
+import SkillIcon from './SkillIcon.astro';
 
 interface Props {
   category: string;
@@ -19,11 +15,7 @@ const { category, skills } = Astro.props;
   <div class="skills-grid">
     {skills.map((skill) => (
       <div class="skill-item" title={skill.name}>
-        {skill.icon.includes('/') || skill.icon.includes('.') ? (
-          <img src={skill.icon} alt={skill.name} class="skill-icon" />
-        ) : (
-          <Icon name={skill.icon} class="skill-icon" />
-        )}
+        <SkillIcon icon={skill.icon} class="skill-icon" />
         <span class="skill-name">{skill.name}</span>
       </div>
     ))}

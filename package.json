@@ -3,13 +3,14 @@
   "type": "module",
   "version": "0.0.1",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "npm run check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check && node --test"
   },
   "dependencies": {
     "@iconify-json/logos": "^1.2.12",
@@ -19,5 +20,12 @@
     "@iconify-json/twemoji": "^1.2.5",
     "astro": "^6.4.7",
     "astro-icon": "^1.1.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "@astrojs/language-server": "2.16.16"
   }
 }

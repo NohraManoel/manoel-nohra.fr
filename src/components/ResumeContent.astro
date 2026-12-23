@@ -1,13 +1,13 @@
 ---
 // src/components/ResumeContent.astro
-import { translations } from "../data/translations";
+import { translations, type Lang } from "../data/translations";
 import { resumeData } from "../data/resume";
 import SkillCard from "./SkillCard.astro";
 import ExperienceCard from "./ExperienceCard.astro";
 import { Icon } from 'astro-icon/components';
 
 interface Props {
-  lang: "en" | "fr";
+  lang: Lang;
 }
 
 const { lang } = Astro.props;
@@ -21,7 +21,7 @@ const data = resumeData[lang];
   <div class="section-container" id="skills">
     <h2 class="section-title"><Icon name="mdi:tools" class="title-icon" /> {t.skillsTitle}</h2>
     <div class="carousel-wrapper">
-      <button class="carousel-btn prev" aria-label="Previous"><Icon name="mdi:chevron-left" /></button>
+      <button class="carousel-btn prev" aria-label={t.previous}><Icon name="mdi:chevron-left" /></button>
       <div class="carousel-track skills-carousel">
         {data.skills.map((skill) => {
           const sortedItems = [...skill.items].sort((a, b) => a.name.localeCompare(b.name));
@@ -32,7 +32,7 @@ const data = resumeData[lang];
           );
         })}
       </div>
-      <button class="carousel-btn next" aria-label="Next"><Icon name="mdi:chevron-right" /></button>
+      <button class="carousel-btn next" aria-label={t.next}><Icon name="mdi:chevron-right" /></button>
     </div>
   </div>
 
@@ -63,15 +63,6 @@ const data = resumeData[lang];
     max-width: 1000px;
     margin: 0 auto;
     padding: 1rem 0;
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(15px); }
-    to { opacity: 1; transform: translateY(0); }
   }
 
   h1 {
