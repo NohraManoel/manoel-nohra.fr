@@ -7,6 +7,12 @@ Bilingual (EN/FR) game portfolio and resume. Static Astro 6 site; see README.md 
 - `@astrojs/language-server` is pinned in `package.json` because 2.17.5 crashed `astro check`. Drop the override once a newer version works.
 - This is a small portfolio: keep it simple, and don't add tools or abstractions it doesn't need.
 
+## Workflow
+
+- Components, scripts, styles, dependencies or the deploy workflow: work on a branch and open a PR. Before merging, the checks must pass, and visual changes need a look on desktop and mobile, in both languages.
+- Text, a new game or a new CV: committing straight to `main` is fine, after `npm run check`.
+- Pushing to `main` or merging a PR puts the site live, so only do it when asked.
+
 ## Content
 
 - English is served at `/`, French at `/fr`. Both routes render the same components, so any visible text needs both languages.
