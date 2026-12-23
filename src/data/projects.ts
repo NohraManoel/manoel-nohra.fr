@@ -153,24 +153,28 @@ const projectsData: Project[] = [
     date: "2023-01"
   },
   {
-    title: "Tower Defense Prototype",
+    title: "Moonwatchers",
     description: {
       en: [
-        "A solo tower defense game built on my own game idea in Unreal Engine 5 (C++ and Blueprints). Playable from start to finish, now in polish.",
-        "Extended the Gameplay Ability System to drive tower, enemy, and boss stats and abilities.",
-        "Wrote Python build and test scripts, and an Excel import tool for game data.",
-        "Built a scalable, data-driven base so new gameplay content is easy to add."
+        "A finished solo roguelike tower defense in Unreal Engine 5 (C++). An experimental project to learn the engine the way it is used in production, explore AI-assisted coding, and prepare my future games.",
+        "Build towers from equipment, fuse three pieces into a synergy, and hold up to four maps at once over 100 waves and two moon bosses.",
+        "Used the Gameplay Ability System for tower, enemy, and player stats and abilities, with physical projectiles that hit whatever they touch.",
+        "Built a data-driven base: new enemies, equipment, and synergies are mostly added through data assets, not new code.",
+        "Worked with Claude as a coding partner, kept in check by design specs, code reviews, lint rules, and 400+ automated tests.",
+        "Balanced the game with recorded runs and an auto-play bot, then packaged it as a playable Windows build."
       ],
       fr: [
-        "Un tower defense développé seul à partir de ma propre idée de jeu sous Unreal Engine 5 (C++ et Blueprints). Jouable du début à la fin, en cours de finition.",
-        "Extension du Gameplay Ability System pour les stats et capacités des tours, ennemis et boss.",
-        "Scripts Python de build et de test, et outil d'import des données de jeu depuis Excel.",
-        "Base évolutive et pilotée par les données pour ajouter facilement du contenu de gameplay."
+        "Un tower defense roguelike terminé, développé seul sous Unreal Engine 5 (C++). Un projet expérimental pour apprendre le moteur comme en production, explorer le code assisté par IA et préparer mes futurs jeux.",
+        "Construisez des tours à partir d'équipements, fusionnez trois pièces en une synergie et défendez jusqu'à quatre cartes à la fois sur 100 vagues et deux boss lunaires.",
+        "Utilisation du Gameplay Ability System pour les stats et capacités des tours, des ennemis et du joueur, avec des projectiles physiques qui frappent tout ce qu'ils touchent.",
+        "Base pilotée par les données : les nouveaux ennemis, équipements et synergies s'ajoutent surtout par des data assets, sans nouveau code.",
+        "Travail avec Claude comme partenaire de code, encadré par des specs de design, des revues de code, des règles de lint et plus de 400 tests automatisés.",
+        "Équilibrage à partir de parties enregistrées et d'un bot qui joue seul, puis création d'un build Windows jouable."
       ]
     },
     tags: {
-      en: ["Solo", "Strategy", "Ongoing"],
-      fr: ["Solo", "Stratégie", "En cours"]
+      en: ["Solo", "Strategy", "Roguelike", "AI-Assisted"],
+      fr: ["Solo", "Stratégie", "Roguelike", "Assisté par IA"]
     },
     technologies: [
       { name: "Unreal Engine 5", icon: "skill-icons:unrealengine" },
@@ -180,10 +184,16 @@ const projectsData: Project[] = [
       { name: "Python", icon: "skill-icons:python-dark" }
     ],
     media: [
-      "https://youtu.be/6oPt-Pxkykk"
+      "https://youtu.be/nBXPywJkkwI",
+      "/images/Moonwatchers/Watch.webp",
+      "/images/Moonwatchers/Synergies.webp",
+      "/images/Moonwatchers/Maps.webp",
+      "/images/Moonwatchers/Bosses.webp",
+      "/images/Moonwatchers/Equipment.webp",
+      "/images/Moonwatchers/Artefacts.webp"
     ],
-    link: "https://github.com/NohraManoel/TD",
-    date: "ongoing"
+    link: "https://drive.google.com/file/d/1Ad4Z5Q72Z5t6csp8XGSjD9kXKGVkVEpa/view?usp=sharing",
+    date: "2026-12"
   },
   {
     title: "The Legend of Jaloux",
