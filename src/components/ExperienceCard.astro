@@ -1,22 +1,9 @@
 ---
-import { Icon } from "astro-icon/components";
+import { resumeData, type TimelineItem } from "../data/resume";
+import type { Lang } from "../data/translations";
+import SkillIcon from "./SkillIcon.astro";
 
-interface Skill {
-  name: string;
-  icon: string;
-}
-
-interface Props {
-  date: string;
-  title: string;
-  subtitle: string;
-  bullets?: string[];
-  description?: string;
-  companyLogo?: string;
-  technologies?: Skill[];
-}
-
-import { resumeData } from "../data/resume";
+type Props = TimelineItem;
 
 const {
   date,
@@ -28,16 +15,7 @@ const {
   technologies,
 } = Astro.props;
 
-let mainDate = date;
-let subDate = "";
-if (date.includes(" (")) {
-  const parts = date.split(" (");
-  mainDate = parts[0];
-  subDate = "(" + parts[1];
-}
-
-const lang = Astro.url.pathname.startsWith('/fr') ? 'fr' : 'en';
-const skillsCategories = resumeData[lang].skills;
+const skillsCategories = resumeData[(Astro.currentLocale || 'en') as Lang].skills;
 
 function getCategoryIndex(techName: string) {
   for (let i = 0; i < skillsCategories.length; i++) {
@@ -70,10 +48,7 @@ const sortedTechnologies = technologies ? [...technologies].sort((a, b) => {
     <div class="exp-heading">
       <h3>{title}</h3>
       <span class="subtitle">{subtitle}</span>
-      <span class="date">
-        {mainDate}
-        {subDate && <> {subDate}</>}
-      </span>
+      <span class="date">{date}</span>
     </div>
   </header>
 
@@ -92,11 +67,7 @@ const sortedTechnologies = technologies ? [...technologies].sort((a, b) => {
     <div class="technologies-container">
       {sortedTechnologies.map((tech) => (
         <div class="tech-badge" title={tech.name}>
-          {tech.icon.includes('/') || tech.icon.includes('.') ? (
-            <img src={tech.icon} alt="" class="tech-badge-icon" />
-          ) : (
-            <Icon name={tech.icon} class="tech-badge-icon" />
-          )}
+          <SkillIcon icon={tech.icon} class="tech-badge-icon" />
           <span>{tech.name}</span>
         </div>
       ))}

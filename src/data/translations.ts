@@ -46,6 +46,11 @@ export interface UIStrings {
   valWorkCA: string;
   valWorkEU: string;
 
+  // Buttons without visible text
+  previous: string;
+  next: string;
+  close: string;
+
   // Project filter
   searchPlaceholder: string;
   clearFilters: string;
@@ -101,6 +106,10 @@ export const translations: Record<Lang, UIStrings> = {
     valWorkCA: "Canada (until 2031, PGWP)",
     valWorkEU: "Europe (French citizen)",
 
+    previous: "Previous",
+    next: "Next",
+    close: "Close",
+
     searchPlaceholder: "Search projects (title, skill, etc...)",
     clearFilters: "Clear All",
     filtersToggle: "Filters",
@@ -150,6 +159,10 @@ export const translations: Record<Lang, UIStrings> = {
     valDegreeMeta: "École de technologie supérieure · Diplômé en 2026",
     valWorkCA: "Canada (jusqu'en 2031, PTPD)",
     valWorkEU: "Europe (nationalité française)",
+
+    previous: "Précédent",
+    next: "Suivant",
+    close: "Fermer",
 
     searchPlaceholder: "Rechercher des projets (titre, compétence, etc...)",
     clearFilters: "Tout effacer",

@@ -84,8 +84,6 @@ const isResume = currentPath.includes('/parcours');
   };
 
   setupObserver();
-  document.addEventListener('astro:after-swap', setupObserver);
-  document.addEventListener('astro:page-load', setupObserver);
 </script>
 
 <style>

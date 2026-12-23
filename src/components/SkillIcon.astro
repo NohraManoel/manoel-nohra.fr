@@ -1,0 +1,15 @@
+---
+// src/components/SkillIcon.astro
+// Skill icons are either an Iconify name or an image path.
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  icon: string;
+  class?: string;
+}
+
+// `rest` also carries the parent's scoped style attribute
+const { icon, ...rest } = Astro.props;
+---
+
+{icon.startsWith('/') ? <img src={icon} alt="" {...rest} /> : <Icon name={icon} {...rest} />}

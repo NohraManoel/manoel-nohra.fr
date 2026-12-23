@@ -2,12 +2,13 @@
 // src/components/HomeContent.astro
 import GameCard from './GameCard.astro';
 import ProjectFilter from './ProjectFilter.astro';
-import { translations, links } from '../data/translations';
+import Lightbox from './Lightbox.astro';
+import { translations, links, type Lang } from '../data/translations';
 import { Icon } from 'astro-icon/components';
 import { projects } from '../data/projects';
 
 interface Props {
-  lang: 'en' | 'fr';
+  lang: Lang;
 }
 
 const { lang } = Astro.props;
@@ -23,7 +24,7 @@ const allTechs = sharedValues(projects.flatMap(p => p.technologies.map(tech => t
 
 <div class="home-container animate-fade-in">
   <section class="hero">
-    <h1 fragment set:html={t.heroTitle}></h1>
+    <h1 set:html={t.heroTitle}></h1>
     <p>{t.heroSubtitle.split(" · ").map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
     <div class="hero-actions">
       <a href="#games" class="hero-btn primary">{t.heroCtaGames}</a>
@@ -132,27 +133,14 @@ const allTechs = sharedValues(projects.flatMap(p => p.technologies.map(tech => t
   </section>
 </div>
 
+{/* Outside the animated container, whose transform would break position: fixed */}
+<Lightbox lang={lang} />
+
 <style>
   .home-container {
     max-width: 1000px;
     margin: 0 auto;
     padding: 0;
-  }
-
-  /* Fade-in Animation */
-  .animate-fade-in {
-    animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(15px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
   /* Centrage global du contenu de la page */
@@ -486,15 +474,6 @@ const allTechs = sharedValues(projects.flatMap(p => p.technologies.map(tech => t
   }
 
   /* --- Section Jeux Favoris --- */
-  .bento-games {
-    /* Clear old margin/padding from old favorite-games-container if needed */
-    margin: 0;
-  }
-
-  .bento-games strong {
-    /* Specific styles for games bento title if needed */
-  }
-
   .games-tags {
     display: flex;
     flex-wrap: wrap;

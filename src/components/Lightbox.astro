@@ -1,0 +1,176 @@
+---
+// src/components/Lightbox.astro
+// Full-screen viewer for the images and videos of the game cards.
+import { translations, type Lang } from '../data/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = translations[Astro.props.lang];
+---
+
+<div id="lightbox">
+  <div class="lightbox-backdrop"></div>
+  <button class="lightbox-close" aria-label={t.close}>&times;</button>
+  <button class="lightbox-nav lightbox-prev" aria-label={t.previous}>&#8249;</button>
+  <button class="lightbox-nav lightbox-next" aria-label={t.next}>&#8250;</button>
+  <div class="lightbox-content"></div>
+</div>
+
+<script>
+  const lightbox = document.getElementById('lightbox')!;
+  const content = lightbox.querySelector('.lightbox-content')!;
+
+  // Media of the gallery currently opened, so prev/next stay within one project
+  let items: HTMLElement[] = [];
+  let index = 0;
+
+  const show = (i: number) => {
+    index = (i + items.length) % items.length;
+    const clone = items[index].cloneNode(true) as HTMLElement;
+    // If it's a video, add controls and unmute for the enlarged view
+    if (clone instanceof HTMLVideoElement) {
+      clone.autoplay = true;
+      clone.controls = true;
+      clone.muted = false;
+    }
+    content.replaceChildren(clone);
+    lightbox.classList.toggle('single', items.length < 2);
+  };
+
+  const close = () => {
+    lightbox.classList.remove('active');
+    content.replaceChildren(); // Clear content to stop videos
+  };
+
+  lightbox.querySelector('.lightbox-backdrop')!.addEventListener('click', close);
+  lightbox.querySelector('.lightbox-close')!.addEventListener('click', close);
+  lightbox.querySelector('.lightbox-prev')!.addEventListener('click', () => show(index - 1));
+  lightbox.querySelector('.lightbox-next')!.addEventListener('click', () => show(index + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('active')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+
+  // Swipe on touch screens
+  let touchX = 0;
+  lightbox.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  lightbox.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+  });
+
+  document.querySelectorAll('.media-gallery').forEach((gallery) => {
+    const media = Array.from(gallery.querySelectorAll<HTMLElement>('img, video'));
+    // Skip the carousel duplicates when navigating
+    const unique = media.filter((el) => !el.closest('[aria-hidden="true"]'));
+
+    media.forEach((el) => {
+      el.addEventListener('click', () => {
+        items = unique;
+        const src = el.getAttribute('src');
+        show(Math.max(0, unique.findIndex((other) => other.getAttribute('src') === src)));
+        lightbox.classList.add('active');
+      });
+    });
+  });
+</script>
+
+<style>
+  #lightbox {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden; /* also keeps the buttons out of keyboard navigation */
+    transition: opacity 0.3s ease, visibility 0.3s;
+  }
+
+  #lightbox.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .lightbox-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 15, 29, 0.95);
+    backdrop-filter: blur(5px);
+    cursor: zoom-out;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 3rem;
+    cursor: pointer;
+    z-index: 100000;
+    line-height: 1;
+    padding: 0;
+    transition: color 0.2s;
+  }
+  
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100001;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.7);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .lightbox-nav:hover {
+    background: rgba(59, 130, 246, 0.8);
+  }
+
+  .lightbox-prev { left: 16px; }
+  .lightbox-next { right: 16px; }
+
+  #lightbox.single .lightbox-nav {
+    display: none;
+  }
+
+  .lightbox-close:hover {
+    color: var(--accent-light, #60a5fa);
+  }
+
+  .lightbox-content {
+    position: relative;
+    z-index: 100000;
+    max-width: 90vw;
+    max-height: 90vh;
+  }
+
+  .lightbox-content :global(img), .lightbox-content :global(video) {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+  }
+</style>
